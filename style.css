@@ -131,6 +131,7 @@ body.show-chatbot .chatbot-popup {
   flex-direction: column;
   scrollbar-width: thin;
   scrollbar-color: #b9fdff transparent;
+  scroll-behavior: smooth;
 }
 
 .chat-body,
@@ -141,7 +142,7 @@ body.show-chatbot .chatbot-popup {
 .chat-body .message {
   display: flex;
   gap: 11px;
-  align-items: center;
+  align-items: flex-start;
 }
 
 .chat-body .message .bot-avatar {
@@ -167,8 +168,76 @@ body.show-chatbot .chatbot-popup {
 }
 
 .chat-body .bot-message .message-text {
-  background: #ececec;
+  width: fit-content;
+  max-width: 82%;
+  color: #1f2937;
+  background: #fff;
+  border: 1px solid #e5e7eb;
   border-radius: 13px 13px 13px 3px;
+  line-height: 1.55;
+  overflow-wrap: anywhere;
+  box-shadow: 0 2px 8px rgba(0, 0, 0, 0.04);
+}
+
+.chat-body .bot-message .message-text p {
+  margin: 0 0 8px;
+}
+
+.chat-body .bot-message .message-text p:last-child {
+  margin-bottom: 0;
+}
+
+.chat-body .bot-message .message-text h1,
+.chat-body .bot-message .message-text h2,
+.chat-body .bot-message .message-text h3 {
+  margin: 10px 0 6px;
+  line-height: 1.25;
+  color: #111827;
+}
+
+.chat-body .bot-message .message-text h1:first-child,
+.chat-body .bot-message .message-text h2:first-child,
+.chat-body .bot-message .message-text h3:first-child {
+  margin-top: 0;
+}
+
+.chat-body .bot-message .message-text h1 { font-size: 1.25rem; }
+.chat-body .bot-message .message-text h2 { font-size: 1.12rem; }
+.chat-body .bot-message .message-text h3 { font-size: 1.02rem; }
+
+.chat-body .bot-message .message-text ul,
+.chat-body .bot-message .message-text ol {
+  margin: 6px 0 10px;
+  padding-left: 22px;
+}
+
+.chat-body .bot-message .message-text li {
+  margin: 4px 0;
+}
+
+.chat-body .bot-message .message-text strong {
+  color: #0f766e;
+}
+
+.chat-body .bot-message .message-text code {
+  padding: 2px 5px;
+  border-radius: 5px;
+  background: #eef7f7;
+  font-family: Consolas, monospace;
+  font-size: 0.88em;
+}
+
+.chat-body .bot-message .message-text blockquote {
+  margin: 8px 0;
+  padding: 6px 10px;
+  border-left: 3px solid #00abb1;
+  background: #f4fbfb;
+}
+
+.chat-body .bot-message .message-text hr {
+  margin: 12px 0;
+  border: 0;
+  border-top: 1px solid #e5e7eb;
 }
 
 .chat-body .user-message {
@@ -379,6 +448,14 @@ body.show-emoji-picker em-emoji-picker {
   .chat-body {
     height: calc(90% - 55px);
     padding: 25px 15px;
+  }
+
+  .chat-body .bot-message .message-text {
+    max-width: 88%;
+  }
+
+  .chat-body .user-message .message-text {
+    max-width: 88%;
   }
 
   .chat-footer {
