@@ -1,191 +1,276 @@
 # 🤖 Talk To Me – AI Chatbot
 
-An interactive AI-powered chatbot built using **HTML, CSS, and JavaScript**, integrated with Google's **Gemini 2.0 Flash API**. Talk To Me provides a simple and engaging conversational interface where users can interact with an AI assistant, ask questions, and upload images for AI-powered responses.
-
----
-
-## 📌 Overview
-
-**Talk To Me** is a mini project developed to demonstrate the integration of Generative AI into a web-based application.
-
-The application provides a modern chatbot interface that allows users to communicate with an AI assistant through text messages and image attachments.
-
-It uses the Gemini API to process user inputs and generate intelligent responses, making the interaction feel similar to a real-time messaging experience.
+Talk To Me is a responsive chatbot web application built with HTML, CSS, and JavaScript. It uses a small Python server to securely connect to Google Gemini and supports text conversations and image attachments.
 
 ## ✨ Features
 
-- **AI-Powered Conversations:** Interact with Google's Gemini 2.0 Flash model and receive AI-generated responses.
-- **Text Messaging:** Send questions and messages through an interactive chat interface.
-- **Image Upload Support:** Attach images and submit them to Gemini for visual understanding.
-- **Conversation Context:** Maintains chat history during the current browser session to support contextual conversations.
-- **Emoji Picker:** Express messages using an integrated emoji picker powered by Emoji Mart.
-- **Interactive Chat Window:** Open and close the chatbot using an animated floating button.
-- **Typing Indicator:** Displays an animated thinking indicator while waiting for AI responses.
-- **Dynamic Message Input:** Automatically adjusts the text input height based on message length.
-- **Responsive Interface:** Designed to provide a user-friendly experience across different screen sizes.
+- AI-powered text conversations using Google Gemini
+- Image attachment support
+- Short-term conversation context
+- Markdown-style response formatting
+- Emoji picker
+- Typing indicator
+- Dynamic message input
+- Responsive desktop and mobile interface
+- API key stored outside the browser and protected with `.gitignore`
 
-## 🛠️ Technologies Used
+## 🧰 Technologies Used
 
 | Technology | Purpose |
 |---|---|
-| HTML5 | Structures the chatbot interface |
-| CSS3 | Styling, animations and responsive layout |
-| JavaScript | Chat functionality and API integration |
-| Google Gemini API | AI-powered text and image responses |
-| Emoji Mart | Emoji picker integration |
-| Google Fonts | Typography and Material Symbols icons |
+| HTML5 | Chatbot structure |
+| CSS3 | Layout, animations, and responsive styling |
+| JavaScript | Chat interaction and frontend API requests |
+| Python 3 | Local backend server |
+| Google Gemini API | AI text and image responses |
+| Emoji Mart | Emoji picker |
+| Google Fonts / Material Symbols | Typography and icons |
 
 ## 📂 Project Structure
 
 ```text
 Chatbot/
-│
-├── index.html       # Main chatbot interface
-├── style.css        # Styling and responsive design
-├── script.js        # Application logic and API integration
+├── index.html       # Chat interface
+├── style.css        # Styles and responsive layout
+├── script.js        # Chat behavior and message rendering
+├── server.py        # Local server and Gemini API integration
 ├── robotic.png      # Chatbot logo and avatar
-└── README.md        # Project documentation
+├── .env             # Private API configuration (do not commit)
+├── .gitignore       # Prevents private files from being committed
+├── requirements.txt # Dependency information
+└── README.md        # Setup and usage documentation
 ```
 
-## ⚙️ How It Works
+## ✅ Prerequisites
 
-The application follows a simple client-side architecture.
+Before starting, install:
 
-1. The user opens the chatbot using the floating chatbot button.
-2. The user enters a message or attaches an image.
-3. JavaScript captures the input and updates the conversation interface.
-4. The application prepares the conversation history in the format required by the Gemini API.
-5. The request is sent to Google's Gemini API using the Fetch API.
-6. Gemini processes the input and generates a response.
-7. The chatbot displays the generated response in the conversation window.
-8. The conversation is updated so that subsequent messages can use the previous context.
+- [Python 3.10 or newer](https://www.python.org/downloads/)
+- A Google Gemini API key from [Google AI Studio](https://aistudio.google.com/app/apikey)
+- A modern browser such as Chrome, Edge, or Firefox
+- Git, if you plan to clone the repository
 
-### Application Flow
+## 🚀 Quick Start
 
-```text
-        User
-         |
-         v
-   Chatbot Interface
-         |
-         v
-    User Input
-   (Text / Image)
-         |
-         v
-    JavaScript
-         |
-         v
-   Gemini API Request
-         |
-         v
-  Google Gemini 2.0
-         |
-         v
-   AI Generated Response
-         |
-         v
-   Chatbot Interface
-```
-
-## 🚀 Getting Started
-
-Follow these instructions to run the project locally.
-
-### 1. Clone the Repository
+### 1. Clone or download the project
 
 ```bash
 git clone https://github.com/lokeshwaryemulwar/Chatbot.git
-```
-
-### 2. Navigate to the Project Directory
-
-```bash
 cd Chatbot
 ```
 
-### 3. Configure Gemini API
+If you downloaded the project as a ZIP file, extract it and open a terminal inside the extracted folder.
 
-The application uses Google's Gemini API to generate responses.
+### 2. Create a Python environment
 
-- Obtain an API key through [Google AI Studio](https://aistudio.google.com/).
-- Configure the API integration in `script.js`.
-- Ensure that the configured model and API endpoint are supported by your Google AI Studio project.
+#### Windows
 
-**Important:** The current implementation contains a client-side API key configuration. Never publish a real API key in frontend JavaScript or commit it to a public repository. For a secure deployment, move API requests to a backend service and store the key in server-side environment variables.
+```powershell
+py -m venv .venv
+.venv\Scripts\Activate.ps1
+```
 
-### 4. Run the Application
+If PowerShell blocks script activation, run:
 
-You can open `index.html` directly in your browser.
+```powershell
+Set-ExecutionPolicy -Scope Process -ExecutionPolicy Bypass
+.venv\Scripts\Activate.ps1
+```
 
-Alternatively, use the VS Code Live Server extension:
+#### macOS/Linux
 
-1. Open the project folder in Visual Studio Code.
-2. Install the Live Server extension.
-3. Right-click `index.html`.
-4. Select **Open with Live Server**.
+```bash
+python3 -m venv .venv
+source .venv/bin/activate
+```
 
-The chatbot will open in your browser.
+### 3. Configure the Gemini API key
+
+Create a file named `.env` in the project root if it does not already exist:
+
+```env
+GEMINI_API_KEY=your_gemini_api_key_here
+```
+
+Optionally, choose a supported Gemini model:
+
+```env
+GEMINI_MODEL=your_supported_model_name
+PORT=8000
+```
+
+> **Important:** Never put the API key directly in `index.html`, `style.css`, or `script.js`. Never commit `.env` or share your API key publicly.
+
+### 4. Install dependencies
+
+The application uses only the Python standard library, so there are no required third-party packages:
+
+```bash
+python -m pip install -r requirements.txt
+```
+
+If `python` does not work on Windows, use `py` instead.
+
+### 5. Start the server
+
+#### Windows
+
+```powershell
+python server.py
+```
+
+#### macOS/Linux
+
+```bash
+python3 server.py
+```
+
+Open:
+
+```text
+http://localhost:8000
+```
+
+Stop the server with `Ctrl+C`.
 
 ## 💬 How to Use
 
-1. Launch the application.
-2. Click the chatbot icon in the bottom-right corner.
-3. Enter your question in the message box.
-4. Press the send button to submit your message.
-5. Wait for the AI assistant to generate a response.
-6. Use the attachment icon to upload an image.
-7. Use the emoji icon to insert emojis into your messages.
-8. Continue the conversation with follow-up questions.
+1. Open `http://localhost:8000`.
+2. Click the floating chatbot button.
+3. Type a question or attach an image.
+4. Press Enter or click the send button.
+5. Wait for Gemini's response.
+6. Continue the conversation using follow-up messages.
 
-## 🔑 API Integration
+## 🔄 How It Works
 
-The project integrates with Google's Gemini API through JavaScript's native Fetch API.
+```text
+User
+  │
+  ▼
+Chat Interface
+  │
+  ▼
+Python Server (/api/chat)
+  │
+  ▼
+Gemini API
+  │
+  ▼
+Formatted Response
+  │
+  ▼
+Chat Interface
+```
 
-**Model:** Gemini 2.0 Flash
+The browser sends text and image data to `/api/chat`. The Python server adds the API key, forwards the request to Gemini, and returns the generated response. The API key is therefore not included in frontend JavaScript.
 
-**API:** Google Gemini Generative Language API
+Conversation context is kept temporarily in server memory. Restarting the server clears the existing conversation history.
 
-The application sends requests containing conversation history and optional image data. The API returns generated content, which is displayed in the chatbot interface.
+## 🔐 API Key Security
 
-Official documentation:
+The `.env` file contains private credentials and must not be uploaded to GitHub.
 
-- [Google AI Studio](https://aistudio.google.com/)
-- [Gemini API Documentation](https://ai.google.dev/gemini-api/docs)
-- [Emoji Mart](https://github.com/missive/emoji-mart)
+The included `.gitignore` should contain:
 
-## ⚠️ Current Limitations
+```gitignore
+__pycache__/
+.venv/
+.env
+```
 
-- Conversation history is maintained in browser memory and is not permanently saved.
-- There is no user authentication or individual chat history.
-- The current architecture makes API requests directly from the browser.
-- API usage depends on Google Gemini API availability and applicable usage limits.
-- There is no backend database or server-side conversation management.
+Before pushing changes, verify that Git will ignore the environment file:
 
-## 🔮 Future Enhancements
+```bash
+git check-ignore -v .env
+```
 
-Some improvements that can be considered for future versions:
+If `.env` was committed previously, remove it from Git tracking:
 
-- [ ] Add user authentication and account management.
-- [ ] Store conversation history using a database.
-- [ ] Implement a secure backend for Gemini API integration.
-- [ ] Add chat history and the ability to revisit previous conversations.
-- [ ] Support multiple AI models.
-- [ ] Add voice input and text-to-speech functionality.
-- [ ] Introduce dark mode.
-- [ ] Improve error handling and loading states.
-- [ ] Add message editing and regeneration options.
+```bash
+git rm --cached .env
+git commit -m "Remove local environment file"
+```
 
-## 🎯 Learning Outcomes
+Then rotate the exposed key in Google AI Studio.
 
-Through this project, I explored:
+## 🧪 Local API Test
 
-- Building interactive web applications using HTML, CSS, and JavaScript.
-- Integrating Generative AI into a frontend application.
-- Working with REST APIs and asynchronous JavaScript using Fetch.
-- Handling image uploads and Base64 encoding.
-- Managing conversational context using chat history.
-- Designing responsive and interactive user interfaces.
+### PowerShell
+
+```powershell
+$body = @{ message = "Hello" } | ConvertTo-Json
+Invoke-RestMethod -Method Post -Uri "http://localhost:8000/api/chat" -ContentType "application/json" -Body $body
+```
+
+### macOS/Linux or Windows with curl
+
+```bash
+curl -X POST http://localhost:8000/api/chat \
+  -H "Content-Type: application/json" \
+  -d '{"message":"Hello"}'
+```
+
+## 🛠️ Troubleshooting
+
+### `.env` key is missing
+
+Make sure:
+
+- The file is named exactly `.env`.
+- It is in the same folder as `server.py`.
+- The key uses `GEMINI_API_KEY=...` without quotes.
+- You restarted `server.py` after changing `.env`.
+
+### Port 8000 is already in use
+
+Set another port in `.env`:
+
+```env
+PORT=8080
+```
+
+Restart the server and open `http://localhost:8080`.
+
+### Model is unavailable
+
+Gemini model availability can vary by account and region. Update `GEMINI_MODEL` in `.env` to a model available to your Google AI Studio project.
+
+### PowerShell cannot activate the virtual environment
+
+Run this command in PowerShell:
+
+```powershell
+Set-ExecutionPolicy -Scope Process -ExecutionPolicy Bypass
+```
+
+Then activate the environment again.
+
+### Image upload is not working
+
+- Use a valid image file.
+- Check the server terminal for errors.
+- Confirm that your selected Gemini model supports image input.
+
+## ⚠️ Limitations
+
+- Conversation history is stored only in server memory.
+- Restarting the server clears conversations.
+- There is no account login or permanent database.
+- The current setup is intended for local development.
+- Gemini availability and usage limits depend on your API account.
+- Uploaded images are sent to Gemini and should not contain sensitive information.
+
+## 🔮 Possible Improvements
+
+- [ ] Add database-backed chat history
+- [ ] Add user accounts
+- [ ] Add dark mode
+- [ ] Add voice input and text-to-speech
+- [ ] Add message editing and regeneration
+- [ ] Add rate limiting
+- [ ] Deploy to a managed hosting platform
+- [ ] Add automated tests
 
 ## 👨‍💻 Author
 
@@ -195,8 +280,10 @@ Computer Science Engineering | Developer | AI Enthusiast
 
 - GitHub: [@lokeshwaryemulwar](https://github.com/lokeshwaryemulwar)
 
----
+## 📄 License
 
-⭐ If you find this project interesting, consider giving the repository a star!
+Add your preferred license here, for example MIT, if you want to permit reuse by other developers.
 
-**Built with ❤️ and curiosity for Generative AI.**
+## ⭐ Support
+
+If you find this project useful, consider starring the repository on GitHub.
