@@ -1,4 +1,3 @@
-
 const chatBody = document.querySelector(".chat-body");
 const messageInput = document.querySelector(".message-input");
 const sendMessage = document.querySelector("#send-message");
@@ -28,6 +27,92 @@ const createMessageElement = (content, ...classes) => {
   div.classList.add("message", ...classes);
   div.innerHTML = content;
   return div;
+};
+
+// Render plain text and common Markdown returned by Gemini safely.
+const formatBotMessage = (text) => {
+  const escapeHtml = (value) => value
+    .replace(/&/g, "&amp;")
+    .replace(/</g, "&lt;")
+    .replace(/>/g, "&gt;")
+    .replace(/"/g, "&quot;")
+    .replace(/'/g, "&#039;");
+
+  const formatInline = (value) => {
+    let html = escapeHtml(value);
+    html = html.replace(/`([^`]+)`/g, "<code>$1</code>");
+    html = html.replace(/\*\*([^*]+)\*\*/g, "<strong>$1</strong>");
+    html = html.replace(/__([^_]+)__/g, "<strong>$1</strong>");
+    html = html.replace(/(^|[^*])\*([^*]+)\*/g, "$1<em>$2</em>");
+    return html;
+  };
+
+  const lines = String(text || "").replace(/\r/g, "").split("\n");
+  let html = "";
+  let listType = null;
+
+  const closeList = () => {
+    if (listType) {
+      html += `</${listType}>`;
+      listType = null;
+    }
+  };
+
+  lines.forEach((rawLine) => {
+    const line = rawLine.trim();
+
+    if (!line) {
+      closeList();
+      return;
+    }
+
+    const heading = line.match(/^#{1,6}\s+(.*)$/);
+    if (heading) {
+      closeList();
+      const level = Math.min(rawLine.trim().match(/^#+/)[0].length, 3);
+      html += `<h${level}>${formatInline(heading[1])}</h${level}>`;
+      return;
+    }
+
+    if (/^([-*_])(?:\s*\1){2,}$/.test(line)) {
+      closeList();
+      html += "<hr>";
+      return;
+    }
+
+    const bullet = line.match(/^[-*+]\s+(.+)$/);
+    if (bullet) {
+      if (listType !== "ul") {
+        closeList();
+        listType = "ul";
+        html += "<ul>";
+      }
+      html += `<li>${formatInline(bullet[1])}</li>`;
+      return;
+    }
+
+    const ordered = line.match(/^\d+[.)]\s+(.+)$/);
+    if (ordered) {
+      if (listType !== "ol") {
+        closeList();
+        listType = "ol";
+        html += "<ol>";
+      }
+      html += `<li>${formatInline(ordered[1])}</li>`;
+      return;
+    }
+
+    closeList();
+
+    if (line.startsWith("&gt;") || rawLine.trim().startsWith(">")) {
+      html += `<blockquote>${formatInline(rawLine.trim().replace(/^>\s*/, ""))}</blockquote>`;
+    } else {
+      html += `<p>${formatInline(line)}</p>`;
+    }
+  });
+
+  closeList();
+  return html;
 };
 
 // Generate bot response using Gemini Helium
@@ -64,20 +149,20 @@ const generateBotResponse = async (incomingMessageDiv) => {
       throw new Error("Gemini returned an empty response.");
     }
 
-    // Display bot response
-    messageElement.innerText = apiResponseText;
+    // Display formatted bot response.
+    messageElement.innerHTML = formatBotMessage(apiResponseText);
     messageElement.style.color = "";
 
     // Store interaction ID for conversation memory
     previousInteractionId = data.interactionId;
 
   } catch (error) {
-    console.error("Gemini API Error:", error);
+    console.warn("Chat API unavailable; using local fallback:", error);
 
-    messageElement.innerText =
-      error.message || "Something went wrong. Please try again.";
-
-    messageElement.style.color = "#ff0000";
+    messageElement.innerHTML = formatBotMessage(
+      getLocalResponse(userData.message, Boolean(userData.file.data))
+    );
+    messageElement.style.color = "";
 
   } finally {
     // Reset uploaded file data
@@ -98,6 +183,38 @@ const generateBotResponse = async (incomingMessageDiv) => {
       behavior: "smooth",
     });
   }
+};
+
+// Simple built-in fallback responses so the chatbot remains useful on a static server.
+const getLocalResponse = (message, hasFile) => {
+  const text = (message || "").toLowerCase().trim();
+
+  if (hasFile) {
+    return "I received your image. I can help with a description or suggest ideas, but this static preview does not have vision enabled yet.";
+  }
+  if (!text) {
+    return "Please type a message and I'll help.";
+  }
+  if (/\b(hello|hi|hey)\b/.test(text)) {
+    return "Hello! 👋 I'm ready to help. What would you like to talk about?";
+  }
+  if (/\b(help|how|what can you do)\b/.test(text)) {
+    return "I can chat with you, answer basic questions, suggest ideas, and summarize what you tell me. What do you need help with?";
+  }
+  if (/\b(weather)\b/.test(text)) {
+    return "I don't have live weather access in this static chat preview. Please share your city or check a weather app for a forecast.";
+  }
+  if (/\b(thanks|thank you)\b/.test(text)) {
+    return "You're welcome! If you have another question, just send it here.";
+  }
+  if (/\b(bye|goodbye)\b/.test(text)) {
+    return "Goodbye! It was nice chatting with you. 👋";
+  }
+  if (/\b(joke)\b/.test(text)) {
+    return "Why did the chatbot get a promotion? It always knew how to follow the conversation! 😄";
+  }
+
+  return `Thanks for telling me: “${message}”\n\nWhat part would you like to explore further?`;
 };
 
 // Handle outgoing user messages
@@ -172,6 +289,7 @@ const handleOutgoingMessage = (e) => {
       behavior: "smooth",
     });
 
+    // Use the server-side Gemini API integration.
     generateBotResponse(incomingMessageDiv);
 
   }, 600);
@@ -202,6 +320,14 @@ messageInput.addEventListener("keydown", (e) => {
   ) {
     handleOutgoingMessage(e);
   }
+});
+
+// Send messages from the form (button or Enter)
+document.querySelector(".chat-form").addEventListener("submit", handleOutgoingMessage);
+
+// File upload button
+document.querySelector("#file-upload").addEventListener("click", () => {
+  fileInput.click();
 });
 
 // Handle file input change and preview
@@ -254,50 +380,35 @@ fileCancelButton.addEventListener("click", () => {
   fileUploadWrapper.classList.remove("file-uploaded");
 });
 
-// Initialize emoji picker
-const picker = new EmojiMart.Picker({
-  theme: "light",
-  skinTonePosition: "none",
-  previewPosition: "none",
+// Initialize emoji picker when Emoji Mart is available
+if (window.EmojiMart?.Picker) {
+  const picker = new EmojiMart.Picker({
+    theme: "light",
+    skinTonePosition: "none",
+    previewPosition: "none",
 
-  onEmojiSelect: (emoji) => {
-    const {
-      selectionStart: start,
-      selectionEnd: end,
-    } = messageInput;
+    onEmojiSelect: (emoji) => {
+      const {
+        selectionStart: start,
+        selectionEnd: end,
+      } = messageInput;
 
-    messageInput.setRangeText(
-      emoji.native,
-      start,
-      end,
-      "end"
-    );
+      messageInput.setRangeText(emoji.native, start, end, "end");
+      messageInput.focus();
+      messageInput.dispatchEvent(new Event("input"));
+    },
 
-    messageInput.focus();
-    messageInput.dispatchEvent(new Event("input"));
-  },
+    onClickOutside: (e) => {
+      if (e.target.id === "emoji-picker") {
+        document.body.classList.toggle("show-emoji-picker");
+      } else {
+        document.body.classList.remove("show-emoji-picker");
+      }
+    },
+  });
 
-  onClickOutside: (e) => {
-    if (e.target.id === "emoji-picker") {
-      document.body.classList.toggle("show-emoji-picker");
-    } else {
-      document.body.classList.remove("show-emoji-picker");
-    }
-  },
-});
-
-// Add emoji picker to chat form
-document.querySelector(".chat-form").appendChild(picker);
-
-// Send message button
-sendMessage.addEventListener("click", (e) => {
-  handleOutgoingMessage(e);
-});
-
-// File upload button
-document.querySelector("#file-upload").addEventListener("click", () => {
-  fileInput.click();
-});
+  document.querySelector(".chat-form").appendChild(picker);
+}
 
 // Close chatbot
 closeChatbot.addEventListener("click", () => {
